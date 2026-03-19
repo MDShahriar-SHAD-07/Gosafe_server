@@ -26,6 +26,8 @@ if (!password_verify($password, $user['password'])) {
 // session set
 $_SESSION['user_id'] = $user['id'];
 $_SESSION['role'] = $user['role'];
+$_SESSION['name'] = $user['name'];
+$_SESSION['email'] = $user['email'];
 
 // 🔥 ROLE BASED RESPONSE
 echo $user['role'];
