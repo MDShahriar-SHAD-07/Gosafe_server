@@ -28,6 +28,7 @@ $_SESSION['user_id'] = $user['id'];
 $_SESSION['role'] = $user['role'];
 $_SESSION['name'] = $user['name'];
 $_SESSION['email'] = $user['email'];
+$_SESSION['station_id'] = $user['station_id'];
 
 // 🔥 ROLE BASED RESPONSE
 echo $user['role'];
