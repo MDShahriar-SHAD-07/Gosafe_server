@@ -8,6 +8,11 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 
+require_once __DIR__ . "/../middleware/user_state.php";
+gosafe_require_not_banned_api($conn, (int)$_SESSION['user_id']);
+
+require_once __DIR__ . '/../middleware/audit.php';
+
 $citizen_id = $_SESSION['user_id'];
 
 // 🔹 Get form data
@@ -103,6 +108,11 @@ $stmt2->bind_param(
 );
 
 if ($stmt2->execute()) {
+    gosafe_audit_log($conn, (int)$citizen_id, (string)($_SESSION['role'] ?? null), 'report_submitted', 'reports', (int)$stmt2->insert_id, [
+        'report_type' => $type,
+        'assigned_station_id' => (int)$assigned_station_id,
+        'has_evidence' => (!empty($image_files) || !empty($video_files)),
+    ]);
     echo "Report submitted successfully";
 } else {
     echo "Error: " . $stmt2->error;
