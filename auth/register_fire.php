@@ -20,8 +20,8 @@ if ($result->num_rows > 0) {
     exit();
 }
 
-// 🔥 find fire station id
-$stationQuery = $conn->prepare("SELECT id FROM stations WHERE station_name=? AND station_type='fire'");
+// 🔥 station lookup (match police register behavior)
+$stationQuery = $conn->prepare("\n    SELECT station_id \n    FROM stations \n    WHERE LOWER(station_name)=LOWER(?) \n    AND station_type='fire'\n");
 $stationQuery->bind_param("s", $station_name);
 $stationQuery->execute();
 $stationResult = $stationQuery->get_result();
@@ -32,10 +32,10 @@ if ($stationResult->num_rows == 0) {
 }
 
 $station = $stationResult->fetch_assoc();
-$station_id = $station['id'];
+$station_id = $station['station_id'];
 
 // insert user
-$stmt = $conn->prepare("INSERT INTO users (role,name,email,password,fire_service_id,station_id) VALUES ('fire',?,?,?,?,?)");
+$stmt = $conn->prepare("\n    INSERT INTO users (role,name,email,password,fire_id,station_id)\n    VALUES ('fire',?,?,?,?,?)\n");
 $stmt->bind_param("ssssi", $name,$email,$hashedPassword,$service_id,$station_id);
 
 if ($stmt->execute()) {
